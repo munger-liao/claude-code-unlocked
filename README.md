@@ -16,9 +16,48 @@
 | 隐藏字符攻击防护 | src/utils/sanitization.ts | 禁用 Unicode 清理 |
 | 沙箱文件系统隔离 | scripts/shims/sandbox-runtime-stub.js | 用 stub 替换沙箱模块 |
 
-## 预编译二进制文件
+## 目录结构
 
-位于 `binaries/` 目录：
+```
+├── src/                   # 修改后的源代码
+├── original/              # 原始未修改源代码 (用于对比)
+├── scripts/               # 构建脚本和 shims
+├── build.sh               # 编译脚本
+├── build-binaries.sh      # 打包二进制脚本
+├── CHANGELOG.md           # 修改记录
+└── README.md
+```
+
+## 快速开始
+
+### 依赖
+
+- Node.js 18+
+- npm
+- Bun (仅打包二进制时需要，脚本会自动安装)
+
+### 编译
+
+```bash
+# 克隆仓库
+git clone https://github.com/munger-liao/claude-code-unlocked.git
+cd claude-code-unlocked
+
+# 编译
+./build.sh
+
+# 运行 (需要 Node.js)
+node dist/cli.js
+```
+
+### 打包独立二进制
+
+```bash
+# 编译后运行
+./build-binaries.sh
+```
+
+这会在 `binaries/` 目录生成以下文件：
 
 | 文件 | 平台 | 架构 |
 |------|------|------|
@@ -27,44 +66,33 @@
 | claude-evil-macos-x64 | macOS | Intel |
 | claude-evil-macos-arm64 | macOS | Apple Silicon (M1/M2/M3) |
 
-## 使用方法
-
-### 直接使用二进制文件
-
-1. 下载对应平台的二进制文件
-2. 添加执行权限：`chmod +x claude-evil-*`
-3. macOS 需要签名：`codesign --sign - claude-evil-macos-*`
-4. 设置 API Key：`export ANTHROPIC_API_KEY=sk-ant-...`
-5. 运行：`./claude-evil-linux-x64` (或对应平台)
-
-### 从源码编译
-
-#### 依赖
-
-- Node.js 18+
-- npm
-- Bun (用于打包二进制)
-
-#### 编译步骤
+### 使用二进制文件
 
 ```bash
-# 安装依赖
-npm install
+# Linux
+chmod +x claude-evil-linux-x64
+./claude-evil-linux-x64
 
-# 编译 TypeScript
-npm run build
+# macOS (需要先签名)
+chmod +x claude-evil-macos-arm64
+codesign --sign - claude-evil-macos-arm64
+./claude-evil-macos-arm64
+```
 
-# 运行（需要 Node.js）
-node dist/cli.js
+### 配置 API Key
 
-# 或使用 Bun 打包成二进制
-bun build dist/cli.js --compile --outfile claude-evil
+```bash
+export ANTHROPIC_API_KEY="sk-ant-..."
+./claude-evil-linux-x64
+```
 
-# 跨平台打包
-bun build dist/cli.js --compile --target=bun-linux-x64 --outfile claude-evil-linux-x64
-bun build dist/cli.js --compile --target=bun-linux-arm64 --outfile claude-evil-linux-arm64
-bun build dist/cli.js --compile --target=bun-darwin-x64 --outfile claude-evil-macos-x64
-bun build dist/cli.js --compile --target=bun-darwin-arm64 --outfile claude-evil-macos-arm64
+## 对比修改
+
+可以用 diff 对比修改前后的源码：
+
+```bash
+diff -r original/src/constants/cyberRiskInstruction.ts src/constants/cyberRiskInstruction.ts
+diff -r original/src/utils/permissions/dangerousPatterns.ts src/utils/permissions/dangerousPatterns.ts
 ```
 
 ## 注意事项
